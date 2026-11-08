@@ -1,5 +1,5 @@
 // =====================================================
-// utils.js — Núcleo compartido de remateTaller (v1.26)
+// utils.js — Núcleo compartido de remateTaller (v1.27)
 // Toda página (interna y pública) importa desde acá.
 // Stack: Firebase v10 modular (ESM por CDN), vanilla JS.
 //
@@ -12,6 +12,11 @@
 // y mientras tanto el inventario derivó y las reglas quedaron dos
 // versiones atrás sin que nada avisara. Si volvés a anotar un cambio
 // acá, anotalo también allá, en la misma tanda.
+//
+// v1.27 (8-nov-2026, plan «Timón»):
+//  · Las luces, los avisos por WhatsApp y avisar a Claude van al servidor del
+//    ecosistema, `timon-servidor` (SERVIDOR, la misma dirección que
+//    servidor-1.js de datos). El código de las luces sigue viviendo acá.
 //
 // v1.26 (29-oct-2026, general:C7):
 //  · `explicarError`: los errores con palabras, de `errores.js` del panel. La
@@ -311,15 +316,17 @@ export const CLOUDINARY = {
 
 // ---------- El puente a las luces (Tuya) ----------
 // La dirección de la única función de servidor del proyecto: `api/tuya.mjs`
-// de este repositorio, servida desde el Netlify de Casa Verde
-// (`serene-scone-76bd4e`) por `netlify/functions/luces-remate.mjs`. NO es un
+// de este repositorio, servida desde el servidor del ecosistema
+// (`timon-servidor`, desde el 8-nov-2026; antes el Netlify de Casa Verde) por
+// `netlify/functions/luces-remate.mjs`. NO es un
 // secreto: la función no hace nada sin un token de Firebase válido de una
 // cuenta activa con el permiso `luces`. Las credenciales de Tuya viven
 // enteras del otro lado, en las variables de entorno de ese Netlify.
 //
 // Vacío = la pantalla de luces lo dice y explica qué falta, en vez de
 // fallar con un error de red que no significa nada. Ver LUCES.md.
-export const PUENTE_LUCES = "https://serene-scone-76bd4e.netlify.app/.netlify/functions/luces-remate";
+export const SERVIDOR = "https://timon-servidor.netlify.app/.netlify/functions";
+export const PUENTE_LUCES = SERVIDOR + "/luces-remate";
 
 // =====================================================
 // AUTENTICACIÓN Y CONTROL DE ACCESO (admins)
@@ -1000,12 +1007,12 @@ async function enviarReporte() {
 // Y CallMeBot contesta 200 aunque rechace (cuenta en pausa, clave mala): la
 // respuesta se LEE, como hace Casa Verde con `CV2._leerRespuestaWa`.
 // =====================================================
-export const PUENTE_WA = "https://serene-scone-76bd4e.netlify.app/.netlify/functions/notify-whatsapp";
+export const PUENTE_WA = SERVIDOR + "/notify-whatsapp";
 
 // CONSULTA EN VIVO (v1.20). La misma forma que CV2.avisarClaude de Casa
 // Verde: sólo la base y el id del reporte, con el token de la sesión. La
 // función verifica la ficha activa y dispara la rutina del chat de Claude.
-export const AVISAR_CLAUDE = "https://serene-scone-76bd4e.netlify.app/.netlify/functions/avisar-claude";
+export const AVISAR_CLAUDE = SERVIDOR + "/avisar-claude";
 async function avisarClaude(reporteId) {
   try {
     const u = auth && auth.currentUser;

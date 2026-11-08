@@ -35,8 +35,8 @@
 // (`node pruebas/identificar.mjs`) sin navegador y sin Firebase.
 // =====================================================
 
-export const VERSION_IDENTIFICAR = "identificar-1.3";
-export const FUNCION_IA = "https://serene-scone-76bd4e.netlify.app/.netlify/functions/claude-proxy";
+export const VERSION_IDENTIFICAR = "identificar-1.4";
+export const FUNCION_IA = "https://timon-servidor.netlify.app/.netlify/functions/claude-proxy";   // 1.4: timon-servidor (8-nov-2026)
 // El mismo que usa la lectura de facturas por defecto. NO `gemini-2.5-flash`:
 // ése piensa antes de contestar y el pensamiento se come `max_tokens`, así
 // que el JSON llega cortado. Pasó en la primera prueba real, el 30-sep.

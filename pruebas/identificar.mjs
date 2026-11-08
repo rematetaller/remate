@@ -38,7 +38,7 @@ titulo("Lo que se le manda a la función de Casa Verde");
 await prueba("va a claude-proxy, con la foto, el prompt y la búsqueda pedida", async () => {
   await pedir({ content: [{ type: "text", text: BUENA }] });
   assert.equal(ultimo.url, FUNCION_IA);
-  assert.ok(/serene-scone-76bd4e\.netlify\.app\/\.netlify\/functions\/claude-proxy$/.test(ultimo.url));
+  assert.ok(/timon-servidor\.netlify\.app\/\.netlify\/functions\/claude-proxy$/.test(ultimo.url));
   assert.equal(ultimo.cuerpo.model, MODELO);
   assert.notEqual(MODELO, "gemini-2.5-flash", "el que piensa corta el JSON");
   assert.ok(ultimo.cuerpo.max_tokens >= 4000);

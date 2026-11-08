@@ -24,6 +24,14 @@ rutas: si falta una, las luces se apagan en silencio. Ganancia aparte: las
 claves de servidor del ecosistema quedan en UNA consola. La verificación de la
 sesión vive en `api/_sesion.mjs`.
 
+**Y desde el 8-nov-2026 (plan «Timón», utils v1.27) se sirve desde
+`timon-servidor`**, el servidor del ecosistema: el paquete lo arma
+`herramientas/desplegar.mjs` de `datos`, que baja estas tres piezas de acá en
+cada despliegue (no hay copia allá), y las variables de Tuya están cargadas en
+ese proyecto. Las luces, los avisos por WhatsApp, avisar a Claude y la IA del
+inventario apuntan ahí (`SERVIDOR` de `utils.js`). El Netlify de Casa Verde
+las sigue sirviendo mientras la Pizarra no cambie de servidor.
+
 **La IA del inventario NO es una función de este repositorio** (tanda 30,
 30-sep-2026). La foto se le pregunta a Gemini por `claude-proxy`, la función de
 Netlify **de Casa Verde** que ya lee las facturas y que Tiempos usa para las
