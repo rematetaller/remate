@@ -410,12 +410,11 @@ ficha desde **"Agregar usuario"** en `configuracion.html` (email + nombre + UID;
 por **"Recuperar contraseña"** en `login.html`, que manda el mail de Firebase. Desde
 `configuracion.html` se edita el nombre y se activa/desactiva, y **nadie puede
 desactivarse a sí mismo** — desde la v0.4 eso lo impide la regla, no la pantalla.
-`utils.js` todavía tiene el mapa **`ADMINS_INICIALES`** con la autoprovisión del primer
+`utils.js` tenía el mapa **`ADMINS_INICIALES`** (ya no está) con la autoprovisión del primer
 login, que **la v0.4 dejó sin efecto a propósito** (§5.7). El campo `rol` se escribe
 siempre como `'admin'` y hasta la v0.4 nadie lo leía; ahora lo lee la regla.
 
-- Florencia — florenciadetp@gmail.com — `6HnSCkjKGEWKv39f37HJRpLEToV2`
-- Mauro — masotromauro@gmail.com — `R9b8YLM66mdrY8FTC8gEjBNaOr92`
+- Florencia y Mauro (los mails y los `uid` salieron de acá el 20-dic-2026 por el protocolo de privacidad de `datos`: de quién es cada cuenta está en `fichas/` del panel, y el `uid` se ve en la consola de Firebase → Authentication).
 
 Florencia es la gestora principal de la base y del control de ventas.
 

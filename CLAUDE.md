@@ -34,7 +34,7 @@ Documentación: `interno/REMATETALLER-DOCUMENTACION.md` (tres libros; el **Libro
 | Usuario del agente | que un chat LEA la base (sólo CREA en `avisos/`); no lee `llaves` ni `documentos` | Auth de `remate-acbc9`, clave en variables de Claude Code; **sin ficha** (su acceso sale de `esAgente()`) |
 | Reglas de Firestore | autoridad real de acceso | consola de Firebase; copia en `/firestore.rules` (v1.2) |
 
-Los mails y `uid` de los dos administradores están publicados (`ADMINS_INICIALES` en `interno/utils.js` y la documentación): no abren nada, pero son datos personales. **De quién son las cuentas: `fichas/` del panel.** La bóveda `claves/` es sólo lo que abre algo.
+Los mails y `uid` de los administradores **no se escriben acá** (salieron el 20-dic-2026, `PROTOCOLO-PRIVACIDAD` de `datos`; el historial de git todavía los tiene). **De quién son las cuentas: `fichas/` del panel.** La bóveda `claves/` es sólo lo que abre algo.
 
 ## Pedidos no verificados
 
