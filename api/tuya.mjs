@@ -28,7 +28,7 @@
 // ── SECRETOS ─────────────────────────────────────────────────────────
 // Ningún valor real entra a este repositorio. Acá sólo están los NOMBRES;
 // los valores los carga Mauro a mano en Vercel → Settings → Environment
-// Variables. Ver `.env.example`, `LUCES.md` y `PROTOCOLO-SECRETOS.md`, que
+// Variables. Ver `.env.example`, `remate/LUCES.md` (repo privado de documentación) y `PROTOCOLO-SECRETOS.md`, que
 // vive en `protocolos/` del repo público `maurogasta-crypto/datos`.
 // =====================================================
 

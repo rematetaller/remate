@@ -4,7 +4,7 @@
 // Stack: Firebase v10 modular (ESM por CDN), vanilla JS.
 //
 // ── EL REGISTRO NO VIVE ACÁ ──────────────────────────────────
-// El registro de tandas es el LIBRO 2 de REMATETALLER-DOCUMENTACION.md,
+// El registro de tandas es el LIBRO 2 de REMATETALLER-DOCUMENTACION.md (en el repo privado de documentación),
 // y es la autoridad. Lo de abajo es contexto del archivo: qué cambió y
 // por qué, para quien lo está leyendo.
 // Entre agosto y septiembre de 2026 esto hizo de registro paralelo —el
@@ -93,7 +93,7 @@
 //    cuenta — o sea disponibles desde las ocho páginas sin tocar ninguna.
 //    Escribe en `reportes/` de ESTA base, no en el panel de Mauro: el panel
 //    vive en otro proyecto de Firebase y un token sirve para uno solo. Después
-//    un agente los lee y los convierte en pendientes. Ver `REPORTES.md`.
+//    un agente los lee y los convierte en pendientes. Ver `remate/REPORTES.md` (privado).
 //  · Campos SEPARADOS y no una caja libre, por dos motivos: «qué esperabas» es
 //    lo que la gente se olvida de contar, y lo que se escribe acá lo va a leer
 //    un agente — un texto libre no puede ser una instrucción. Campos separados
@@ -324,7 +324,7 @@ export const CLOUDINARY = {
 // enteras del otro lado, en las variables de entorno de ese Netlify.
 //
 // Vacío = la pantalla de luces lo dice y explica qué falta, en vez de
-// fallar con un error de red que no significa nada. Ver LUCES.md.
+// fallar con un error de red que no significa nada. Ver remate/LUCES.md en el repo privado de documentación.
 export const SERVIDOR = "https://timon-servidor.netlify.app/.netlify/functions";
 export const PUENTE_LUCES = SERVIDOR + "/luces-remate";
 
@@ -891,7 +891,7 @@ function asegurarHojaCuenta() {
 // Quien ve una falla la reporta desde la pantalla donde la vio, sin salir del
 // sitio y sin cuenta nueva: va a `reportes/` de ESTA base. Después un agente
 // los lee y los convierte en pendientes del panel de Mauro, que es donde él
-// mira qué hay que hacer. El detalle está en `REPORTES.md`.
+// mira qué hay que hacer. El detalle está en `remate/REPORTES.md` (privado).
 //
 // TRES DECISIONES QUE NO SON DE COMODIDAD:
 //
@@ -1627,7 +1627,7 @@ export function toast(mensaje, tipo = "ok") {
 
 /** Mensaje único para cuando falta configurar el puente. */
 const SIN_PUENTE = "Falta configurar la dirección del puente de luces " +
-  "(PUENTE_LUCES en utils.js). Ver LUCES.md.";
+  "(PUENTE_LUCES en utils.js). Ver LUCES.md en la documentación privada.";
 
 async function llamarPuente(opciones = {}) {
   const destino = PUENTE_LUCES;

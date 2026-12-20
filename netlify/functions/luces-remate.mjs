@@ -17,7 +17,7 @@
 // El código fuente vive en ESTE repositorio. El zip de Netlify lleva este
 // archivo en `netlify/functions/` y `api/tuya.mjs` + `api/_sesion.mjs` en
 // `api/`, con las MISMAS rutas que acá, para que el `import` de abajo
-// resuelva igual. Ver `LUCES.md` § 3.
+// resuelva igual. Ver `remate/LUCES.md` § 3 (repo privado de documentación).
 // =====================================================
 
 import manejador from "../../api/tuya.mjs";
