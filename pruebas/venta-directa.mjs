@@ -183,6 +183,11 @@ await prueba("reglas v1.1: compradores con su bloque, y de una venta directa só
   assert.match(v, /resource\.data\.get\('origen', ''\) == 'directa'\s*&& cambios\(\)\.hasOnly\(\['comprador', 'compradorId'\]\)/);
   assert.ok(!/hasOnly\(\[[^\]]*items/.test(v), "los artículos de una venta no se tocan");
 });
+await prueba("las reglas llevan la sonda y ningún UID real (el repositorio es público)", () => {
+  const s = /match \/_reglas\/\{v\} \{ allow get: if v == "v[\w.]+-[0-9a-f]{8}" \|\| \(v == "agente" && request\.auth != null && request\.auth\.uid == "UID-DEL-AGENTE"\); \}/;
+  assert.match(reglas, s);
+  assert.doesNotMatch(reglas, /["'][A-Za-z0-9]{28}["']/);
+});
 
 console.log(`\n  ${pasadas} pasadas, ${fallidas} fallidas\n`);
 process.exit(fallidas ? 1 : 0);

@@ -1,6 +1,12 @@
 // =====================================================
-// remateTaller — Reglas de Firestore v1.2 (9-oct-2026)
-// Se pegan COMPLETAS en la consola. Nunca por fragmentos.
+// remateTaller — Reglas de Firestore v1.3 (23-dic-2026)
+// Se pegan COMPLETAS en la consola, con «Copiar para publicar» del panel: este
+// archivo lleva el UID del agente como marcador (el repositorio es público).
+//
+// Cambios respecto de la v1.2 (la sonda):
+//  · Entra `_reglas/{v}`: no tiene documentos; deja preguntarle a la base si
+//    ESTE texto está publicado. Cada cambio se vuelve a sellar, desde
+//    datos-taller: node herramientas/sonda-reglas.mjs sellar ../remate/firestore.rules vN
 //
 // Cambios respecto de la v1.1 (tiempos:V10, el buzón de avisos):
 //  · Entra `avisos/{id}`: lo que Claude le avisa a una persona, que su
@@ -88,6 +94,9 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // ── SONDA (datos: reglas-sonda.js): dice desde afuera qué versión está publicada y si el agente entra. No hay documentos ni datos.
+    match /_reglas/{v} { allow get: if v == "v1.3-d250f429" || (v == "agente" && request.auth != null && request.auth.uid == "UID-DEL-AGENTE"); }
+
 
     // ---------- Helpers ----------
 
@@ -150,7 +159,7 @@ service cloud.firestore {
     // otra en la misma tanda.
     function esAgente() {
       return request.auth != null
-        && request.auth.uid == 't8rJ1U3DTkUFve4jH5cuR0Zq1Sk2';
+        && request.auth.uid == 'UID-DEL-AGENTE';
     }
 
     match /{coleccion}/{resto=**} {
