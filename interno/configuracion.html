@@ -116,13 +116,14 @@
     </div>
   </details>
 
+  <div id="pidenEntrar"></div>
   <div id="listaUsuarios"><p class="texto-suave">Cargando…</p></div>
 </main>
 
 <script type="module">
 import {
   verificarAuth, renderNav, db, toast, iniciarAyuda, escapar,
-  doc, getDoc, setDoc, updateDoc, collection, getDocs,
+  doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs,
   serverTimestamp, telVisible, avisoDeTelefono, fmtFecha,
   PERMISOS, PRESETS, esAdmin, exigirPermiso, crearCuentaAuth, generarClave
 } from "./utils.js";
@@ -307,6 +308,8 @@ document.getElementById("btnAgregarUsuario").addEventListener("click", async () 
       document.getElementById("claveGenerada").textContent = clave;
       document.getElementById("cajaClave").style.display = "";
     }
+    // si venía de «Crear mi cuenta», el pedido se va recién ahora que la ficha quedó guardada
+    if (modoAlta === "uid") await deleteDoc(doc(db, "solicitudes", uid)).catch(() => {});
     toast("Usuario agregado.", "ok");
     document.getElementById("inpNuevoUid").value = "";
     document.getElementById("inpNuevoEmail").value = "";
@@ -321,8 +324,39 @@ document.getElementById("btnAgregarUsuario").addEventListener("click", async () 
   btn.disabled = false;
 });
 
+// ---------- Piden entrar (24-dic-2026) ----------
+// Quienes tocaron «Crear mi cuenta» en la entrada. «Dar acceso» completa el alta de arriba con su
+// cuenta; los permisos los elige el administrador. Sin las reglas v1.4 no hay ninguno que mostrar.
+async function cargarPedidos() {
+  const cont = document.getElementById("pidenEntrar");
+  const snap = await getDocs(collection(db, "solicitudes")).catch(() => null);
+  cont.innerHTML = !snap || snap.empty ? "" : "<h3>Piden entrar</h3>" + snap.docs.map((d) => {
+    const p = d.data();
+    return `<div class="card"><strong>${escapar(p.nombre)}</strong>
+      <p class="texto-suave" style="margin:6px 0;">${escapar(p.mail)}</p>
+      <div class="fila"><button class="btn btnDar" data-uid="${escapar(d.id)}"><span class="material-icons">person_add</span> Dar acceso</button>
+      <button class="btn secundario btnNoDar" data-uid="${escapar(d.id)}">No</button></div></div>`;
+  }).join("") + '<p class="texto-suave">Dale acceso sólo a quien sepas que lo pidió.</p>';
+  cont.querySelectorAll(".btnDar").forEach((b) => b.addEventListener("click", () => {
+    const p = snap.docs.find((d) => d.id === b.dataset.uid).data();
+    document.getElementById("cardAlta").open = true;
+    setModo("uid");
+    document.getElementById("inpNuevoUid").value = b.dataset.uid;
+    document.getElementById("inpNuevoEmail").value = p.mail;
+    document.getElementById("inpNuevoNombre").value = p.nombre;
+    document.getElementById("inpNuevoNombre").scrollIntoView({ block: "center" });
+    toast("Elegí los permisos y tocá Agregar.", "ok");
+  }));
+  cont.querySelectorAll(".btnNoDar").forEach((b) => b.addEventListener("click", async () => {
+    if (!confirm("¿Quitar este pedido? No se le da acceso.")) return;
+    try { await deleteDoc(doc(db, "solicitudes", b.dataset.uid)); toast("Pedido quitado.", "ok"); cargarPedidos(); }
+    catch (e) { console.error(e); toast("No se pudo quitar.", "error"); }
+  }));
+}
+
 // ---------- Lista de usuarios ----------
 async function cargarUsuarios() {
+  cargarPedidos();
   const cont = document.getElementById("listaUsuarios");
   try {
     const snap = await getDocs(collection(db, "usuarios"));

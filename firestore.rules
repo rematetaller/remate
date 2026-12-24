@@ -1,7 +1,11 @@
 // =====================================================
-// remateTaller — Reglas de Firestore v1.3 (23-dic-2026)
+// remateTaller — Reglas de Firestore v1.4 (24-dic-2026)
 // Se pegan COMPLETAS en la consola, con «Copiar para publicar» del panel: este
 // archivo lleva el UID del agente como marcador (el repositorio es público).
+//
+// Cambios respecto de la v1.3 («Crear mi cuenta»):
+//  · Entra `solicitudes/{uid}`: el pedido de quien crea su cuenta desde el
+//    login. No da permiso: la ficha la sigue creando sólo un administrador.
 //
 // Cambios respecto de la v1.2 (la sonda):
 //  · Entra `_reglas/{v}`: no tiene documentos; deja preguntarle a la base si
@@ -95,7 +99,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // ── SONDA (datos: reglas-sonda.js): dice desde afuera qué versión está publicada y si el agente entra. No hay documentos ni datos.
-    match /_reglas/{v} { allow get: if v == "v1.3-d250f429" || (v == "agente" && request.auth != null && request.auth.uid == "UID-DEL-AGENTE"); }
+    match /_reglas/{v} { allow get: if v == "v1.4-f9464e5f" || (v == "agente" && request.auth != null && request.auth.uid == "UID-DEL-AGENTE"); }
 
 
     // ---------- Helpers ----------
@@ -164,6 +168,20 @@ service cloud.firestore {
 
     match /{coleccion}/{resto=**} {
       allow read: if esAgente() && !(coleccion in ['llaves', 'documentos', 'avisos_contacto']);
+    }
+
+    // ── EL PEDIDO DE ACCESO (24-dic-2026, «Crear mi cuenta»; `alta.js` de datos). La persona crea SU cuenta y deja su pedido:
+    //    nombre, mail (el de la cuenta, no uno tipeado) y cuándo. NO da permiso: la ficha la sigue escribiendo sólo un
+    //    administrador, que después borra el pedido. Nadie lo edita. Una sesión anónima no tiene mail: no puede pedir.
+    match /solicitudes/{uid} {
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nombre', 'mail', 'creadoEn'])
+        && request.auth.token.email is string && request.resource.data.mail == request.auth.token.email
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() > 0 && request.resource.data.nombre.size() <= 60
+        && request.resource.data.creadoEn == request.time;
+      allow get: if request.auth != null && (request.auth.uid == uid || esAdmin() || esAgente());
+      allow list: if esAdmin() || esAgente();
+      allow delete: if esAdmin();
     }
 
     // ---------- Usuarios: el documento que manda ----------

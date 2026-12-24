@@ -1,5 +1,5 @@
 // =====================================================
-// utils.js — Núcleo compartido de remateTaller (v1.27)
+// utils.js — Núcleo compartido de remateTaller (v1.28)
 // Toda página (interna y pública) importa desde acá.
 // Stack: Firebase v10 modular (ESM por CDN), vanilla JS.
 //
@@ -12,6 +12,8 @@
 // y mientras tanto el inventario derivó y las reglas quedaron dos
 // versiones atrás sin que nada avisara. Si volvés a anotar un cambio
 // acá, anotalo también allá, en la misma tanda.
+//
+// v1.28 (24-dic-2026): la pantalla «todavía no está habilitada» manda a «Crear mi cuenta» y a «Piden entrar».
 //
 // v1.27 (8-nov-2026, plan «Timón»):
 //  · Las luces, los avisos por WhatsApp y avisar a Claude van al servidor del
@@ -463,8 +465,9 @@ export async function verificarAuth(callback) {
       if (!snap.exists()) {
         mostrarSinAcceso(
           "Tu cuenta existe, pero todavía no está habilitada en el sistema.",
-          "Pedile a un administrador que te dé de alta desde Configuración " +
-          "con este identificador:",
+          "Un administrador te da permiso desde Configuración → «Piden entrar». " +
+          "Si no hiciste el pedido, salí y tocá «Crear mi cuenta» con este " +
+          "mismo mail. Tu identificador:",
           user.uid
         );
         return;

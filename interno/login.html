@@ -18,6 +18,11 @@
   <div class="login-card">
     <div class="brand"><span class="material-icons">gavel</span><span>remateTaller</span></div>
 
+    <div id="cajaNombre" style="display:none;">
+      <label for="nombre">Tu nombre</label>
+      <input type="text" id="nombre" autocomplete="name" maxlength="60">
+    </div>
+
     <label for="email">Email</label>
     <input type="email" id="email" autocomplete="username" inputmode="email">
 
@@ -25,10 +30,12 @@
     <input type="password" id="pass" autocomplete="current-password">
 
     <button class="btn" id="btnEntrar">
-      <span class="material-icons">login</span> Entrar
+      <span class="material-icons">login</span> <span id="txtEntrar">Entrar</span>
     </button>
 
     <p class="texto-suave centrado" style="margin-top:14px;">
+      <a href="#" id="linkAlta" style="color:var(--c-primario); text-decoration:none;">Crear mi cuenta</a>
+      <span style="opacity:.4; margin:0 6px;">·</span>
       <a href="#" id="linkOlvide" style="color:var(--c-primario); text-decoration:none;">¿Olvidaste tu contraseña?</a>
     </p>
 
@@ -62,7 +69,8 @@
 // versión del SDK, que es el error que este ecosistema ya cometió cuatro
 // veces con los sellos. Ahora sale todo de `utils.js`, que además lo baja
 // diferido.
-import { cargarFirebase, auth, signInWithEmailAndPassword,
+import { cargarFirebase, auth, db, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+         signOut, doc, getDoc, setDoc, serverTimestamp,
          onAuthStateChanged, sendPasswordResetEmail } from "./utils.js";
 
 // El SDK se baja acá. Si gstatic.com no contesta, esta pantalla lo dice en
@@ -83,15 +91,49 @@ try {
   throw e;
 }
 
+let creando = false;
+
 // Si ya hay sesión, ir directo al panel
 onAuthStateChanged(auth, (user) => {
-  if (user) window.location.href = "panel.html";
+  // crear la cuenta también abre sesión: ahí decide crear(), no esto
+  if (user && auth.currentUser && !creando) window.location.href = "panel.html";
 });
 
 const btn = document.getElementById("btnEntrar");
 const msg = document.getElementById("msgError");
 
+// «Crear mi cuenta» (24-dic-2026, Mauro): la persona elige su contraseña y queda el pedido en
+// `solicitudes/`; un administrador lo aprueba en Configuración → «Piden entrar». La lógica es
+// alta.js de `datos`, la misma en todo el ecosistema.
+const linkAlta = document.getElementById("linkAlta");
+linkAlta.addEventListener("click", (e) => {
+  e.preventDefault(); creando = !creando;
+  document.getElementById("cajaNombre").style.display = creando ? "" : "none";
+  document.getElementById("txtEntrar").textContent = creando ? "Crear mi cuenta" : "Entrar";
+  linkAlta.textContent = creando ? "Ya tengo cuenta" : "Crear mi cuenta";
+  document.getElementById("pass").autocomplete = creando ? "new-password" : "current-password";
+  msg.style.display = "none";
+});
+async function crear() {
+  const d = { nombre: document.getElementById("nombre").value, mail: document.getElementById("email").value, clave: document.getElementById("pass").value };
+  btn.disabled = true; msg.style.display = "none";
+  try {
+    const A = await import("https://maurogasta-crypto.github.io/datos/alta.js");
+    const f = A.falta(d); if (f) { mostrarError(f); return; }
+    const r = await A.registrar({ auth, db, createUserWithEmailAndPassword, signInWithEmailAndPassword, doc, getDoc, setDoc, serverTimestamp }, d);
+    if (r.estado === "entra") { window.location.href = "panel.html"; return; }
+    if (auth.currentUser) await signOut(auth).catch(() => {});
+    if (r.estado === "pedido") linkAlta.click();   // vuelve a «Entrar», que es lo que sigue
+    mostrarError(A.decir(r));
+    if (r.estado === "pedido") msg.style.color = "var(--c-texto)";
+  } catch (e) {
+    console.error(e);
+    mostrarError(e && e.code === "auth/invalid-email" ? "Ese mail no está bien escrito." : "No se pudo crear la cuenta. Probá de nuevo con señal.");
+  } finally { btn.disabled = false; }
+}
+
 async function entrar() {
+  if (creando) return crear();
   const email = document.getElementById("email").value.trim();
   const pass = document.getElementById("pass").value;
   if (!email || !pass) {
@@ -112,6 +154,7 @@ async function entrar() {
 
 function mostrarError(t) {
   msg.textContent = t;
+  msg.style.color = "var(--c-error)";
   msg.style.display = "block";
 }
 
