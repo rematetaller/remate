@@ -1,5 +1,5 @@
 // =====================================================
-// identificar.js — Qué es lo de la foto · el inventario con Gemini (v1.1)
+// identificar.js — Qué es lo de la foto · el inventario con Gemini (v1.5)
 //
 // Pedido de Mauro, 30-sep-2026: «al cargar la imagen, además de reducirla
 // para Cloudinary, que con Gemini se busque en internet el detalle y la
@@ -19,6 +19,11 @@
 // ignora ese campo y contesta igual, sin fuentes: el formulario lo dice
 // («es sólo lo que se ve en la foto») y no falla.
 //
+// ── LA SESIÓN (1.5, 30-dic-2026, remate:S1) ──────────────────────────
+// Desde el 10-ene-2027 la función pide una cuenta. El `token` de la sesión
+// se lo pasa `utils.js` (este archivo no sabe de Firebase) y viaja en el
+// cuerpo, no en una cabecera, para andar igual con el servidor viejo.
+//
 // ── LO QUE DEVUELVE ES UNA PROPUESTA ─────────────────────────────────
 // No escribe nada en la base. El formulario la muestra, la persona la
 // corrige, y guarda ella. Trae título, descripción y —desde la 1.2, pedido
@@ -35,7 +40,7 @@
 // (`node pruebas/identificar.mjs`) sin navegador y sin Firebase.
 // =====================================================
 
-export const VERSION_IDENTIFICAR = "identificar-1.4";
+export const VERSION_IDENTIFICAR = "identificar-1.5";
 export const FUNCION_IA = "https://timon-servidor.netlify.app/.netlify/functions/claude-proxy";   // 1.4: timon-servidor (8-nov-2026)
 // El mismo que usa la lectura de facturas por defecto. NO `gemini-2.5-flash`:
 // ése piensa antes de contestar y el pensamiento se come `max_tokens`, así
@@ -131,7 +136,7 @@ export function limpiarFuentes(lista) {
  * banco lo pueda simular. → { ok:true, producto, fuentes, buscoEnInternet }
  * o { ok:false, motivo }. Nunca tira: un error se devuelve dicho.
  */
-export async function pedirIdentificacion({ imagen, mime = "image/jpeg", categorias = [], pista = "" } = {},
+export async function pedirIdentificacion({ imagen, mime = "image/jpeg", categorias = [], pista = "", token = "" } = {},
   { fetch: pedir = globalThis.fetch, esperaMs = 30000 } = {}) {
   if (!imagen || !/^[A-Za-z0-9+/=]+$/.test(imagen)) return { ok: false, motivo: "No se pudo leer la foto." };
   if (!TIPOS.includes(mime)) mime = "image/jpeg";
@@ -145,7 +150,7 @@ export async function pedirIdentificacion({ imagen, mime = "image/jpeg", categor
       body: JSON.stringify({ model: MODELO, max_tokens: 4000, buscar: true, messages: [{ role: "user", content: [
         { type: "image", source: { type: "base64", media_type: mime, data: imagen } },
         { type: "text", text: armarPrompt({ categorias: cats, pista }) },
-      ] }] }),
+      ] }], ...(typeof token === "string" && token ? { token } : {}) }),
       signal: corte.signal,
     });
     const j = await r.json().catch(() => ({}));

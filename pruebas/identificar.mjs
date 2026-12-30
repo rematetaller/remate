@@ -47,10 +47,21 @@ await prueba("va a claude-proxy, con la foto, el prompt y la búsqueda pedida", 
   assert.equal(partes[0].type, "image"); assert.equal(partes[0].source.media_type, "image/jpeg");
   assert.ok(/EN URUGUAY/.test(partes[1].text) && /"precio"/.test(partes[1].text));
 });
-await prueba("no manda credenciales: la clave vive en Netlify", async () => {
+await prueba("no manda la clave de la IA ni cabeceras nuevas: la clave vive en Netlify", async () => {
   await pedir({ content: [{ type: "text", text: BUENA }] });
   assert.deepEqual(Object.keys(ultimo.op.headers), ["Content-Type"]);
   assert.ok(!/key|clave|token|Bearer/i.test(JSON.stringify(ultimo.op.headers)));
+});
+await prueba("la sesión viaja en el cuerpo, y nunca en una cabecera, en la dirección ni en el prompt", async () => {
+  await pedir({ content: [{ type: "text", text: BUENA }] }, 200, { token: "SESION.DE.PRUEBA" });
+  assert.equal(ultimo.cuerpo.token, "SESION.DE.PRUEBA");
+  assert.deepEqual(Object.keys(ultimo.op.headers), ["Content-Type"]);
+  assert.ok(!ultimo.url.includes("SESION") && !JSON.stringify(ultimo.cuerpo.messages).includes("SESION"));
+});
+await prueba("sin sesión el campo no va, y el 401 del servidor se dice con su motivo", async () => {
+  const r = await pedir({ error: "Hace falta entrar con tu cuenta." }, 401);
+  assert.ok(!("token" in ultimo.cuerpo));
+  assert.equal(r.ok, false); assert.ok(/entrar con tu cuenta/.test(r.motivo) && /a mano/.test(r.motivo));
 });
 await prueba("una foto ilegible no gasta un pedido", async () => {
   ultimo = null;

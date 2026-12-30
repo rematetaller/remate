@@ -1,5 +1,5 @@
 // =====================================================
-// utils.js — Núcleo compartido de remateTaller (v1.28)
+// utils.js — Núcleo compartido de remateTaller (v1.29)
 // Toda página (interna y pública) importa desde acá.
 // Stack: Firebase v10 modular (ESM por CDN), vanilla JS.
 //
@@ -12,6 +12,11 @@
 // y mientras tanto el inventario derivó y las reglas quedaron dos
 // versiones atrás sin que nada avisara. Si volvés a anotar un cambio
 // acá, anotalo también allá, en la misma tanda.
+//
+// v1.29 (30-dic-2026, remate:S1):
+//  · La IA de la foto y la prueba de «Mis avisos» mandan la sesión al servidor
+//    (`token` en el cuerpo, por `tokenDeSesion()`): desde el 10-ene-2027
+//    `claude-proxy` y `notify-whatsapp` contestan 401 a quien no trae cuenta.
 //
 // v1.28 (24-dic-2026): la pantalla «todavía no está habilitada» manda a «Crear mi cuenta» y a «Piden entrar».
 //
@@ -1012,6 +1017,15 @@ async function enviarReporte() {
 // =====================================================
 export const PUENTE_WA = SERVIDOR + "/notify-whatsapp";
 
+/* La sesión para `claude-proxy` y `notify-whatsapp` (v1.29, remate:S1). Viaja
+   en el CUERPO y no en una cabecera: una cabecera nueva la frenaría el CORS de
+   un servidor sin actualizar. Sin sesión devuelve "" y el pedido sale igual:
+   quien decide es el servidor, y su motivo es el que se muestra. */
+async function tokenDeSesion() {
+  try { await cargarFirebase(); return (auth && auth.currentUser && await auth.currentUser.getIdToken()) || ""; }
+  catch (e) { return ""; }
+}
+
 // CONSULTA EN VIVO (v1.20). La misma forma que CV2.avisarClaude de Casa
 // Verde: sólo la base y el id del reporte, con el token de la sesión. La
 // función verifica la ficha activa y dispara la rutina del chat de Claude.
@@ -1157,10 +1171,11 @@ async function probarAvisos() {
   const b = document.getElementById("rtAvProbar");
   b.disabled = true; est.textContent = "Mandando…";
   try {
+    const token = await tokenDeSesion();
     const r = await fetch(PUENTE_WA, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text: "Prueba de remateTaller: si leés esto, tu WhatsApp está listo para los avisos.",
-                             phone: tel.replace(/[^\d]/g, ""), apikey: key })
+                             phone: tel.replace(/[^\d]/g, ""), apikey: key, ...(token ? { token } : {}) })
     });
     const d = await r.json().catch(() => null);
     if (!d || d.ok !== true) est.textContent = "No salió: " + ((d && d.error) || ("el servidor contestó " + r.status));
@@ -1718,7 +1733,7 @@ export async function identificarFoto(file, { categorias = [], pista = "" } = {}
   let modulo;
   try { modulo = await import("./identificar.js"); }
   catch (e) { return { ok: false, motivo: "No se pudo cargar la búsqueda. Recargá la página o cargalo a mano." }; }
-  return modulo.pedirIdentificacion({ imagen, mime: blob.type, categorias, pista });
+  return modulo.pedirIdentificacion({ imagen, mime: blob.type, categorias, pista, token: await tokenDeSesion() });
 }
 
 // ── v1.23, y desde v1.24 en ojos.js de datos ──
